@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Gieo Quẻ Kinh Dịch Hội - Dự Đoán Bóng Đá</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#111;
+    color:#fff;
+    text-align:center;
+}
+.box{
+    background:#222;
+    padding:20px;
+    margin:20px auto;
+    border-radius:15px;
+    width:90%;
+    max-width:500px;
+}
+input,select,button{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+}
+button{
+    background:#d49b20;
+    border:0;
+    cursor:pointer;
+    font-weight:bold;
+}
+.coin{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#e8c15b;
+    color:#000;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin:10px;
+    font-size:25px;
+}
+.hao{
+    font-size:35px;
+    letter-spacing:10px;
+}
+.hidden{
+    display:none;
+}
+</style>
+
+</head>
+
+<body>
+
+
+<div class="box" id="setup">
+
+<h2>☯ GIEO QUẺ KINH DỊCH HỘI ⚽</h2>
+
+<input id="teamA" placeholder="Đội A / Cửa trên"><br>
+<input id="teamB" placeholder="Đội B / Cửa dưới"><br>
+
+<select id="thang">
+<option>Dậu</option>
+<option>Tý</option>
+<option>Sửu</option>
+<option>Dần</option>
+<option>Mão</option>
+<option>Thìn</option>
+<option>Tỵ</option>
+<option>Ngọ</option>
+<option>Mùi</option>
+<option>Thân</option>
+<option>Tuất</option>
+<option>Hợi</option>
+</select>
+
+<select id="ngay">
+<option>Thìn</option>
+<option>Tý</option>
+<option>Dậu</option>
+</select>
+
+
+<select id="gio">
+<option>Tuất</option>
+<option>Tý</option>
+<option>Ngọ</option>
+</select>
+
+<br>
+
+<input id="keo" placeholder="Tỉ lệ chấp VD: -0.5">
+
+<br>
+
+<button onclick="start()">GIEO QUẺ</button>
+
+</div>
+
+
+
+<div class="box hidden" id="game">
+
+<h2>🪙 Tung 3 Đồng Xu</h2>
+
+<div id="coins">
+<div class="coin">?</div>
+<div class="coin">?</div>
+<div class="coin">?</div>
+</div>
+
+
+<p id="count">Lần gieo: 0 / 6</p>
+
+<button onclick="throwHao()">GIEO HÀO</button>
+
+
+<h3>Quẻ chủ</h3>
+<div id="hex"></div>
+
+</div>
+
+
+
+<div class="box hidden" id="result">
+
+<h2>🔮 KẾT QUẢ LUẬN QUẺ</h2>
+
+<h3 id="match"></h3>
+
+<div id="finalHex" class="hao"></div>
+
+<p id="text"></p>
+
+<button onclick="save()">💾 Lưu</button>
+<button onclick="location.reload()">Tạo mới</button>
+
+</div>
+
+
+
+<script>
+
+let hao=[];
+let lan=0;
+
+
+function start(){
+
+document.getElementById("setup").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+
+}
+
+
+function throwHao(){
+
+let coins=document.querySelectorAll(".coin");
+
+let ngua=0;
+
+coins.forEach(c=>{
+let r=Math.random()>0.5;
+if(r){
+c.innerHTML="☀";
+ngua++;
+}else{
+c.innerHTML="☾";
+}
+});
+
+let ketqua="";
+
+
+/*
+1 ngửa 2 sấp = âm
+2 ngửa 1 sấp = dương
+3 ngửa = âm động
+3 sấp = dương động
+*/
+
+if(ngua==1){
+ketqua="-- --";
+}
+
+if(ngua==2){
+ketqua="------";
+}
+
+if(ngua==3){
+ketqua="-- -- x";
+}
+
+if(ngua==0){
+ketqua="------ o";
+}
+
+
+hao.push(ketqua);
+
+lan++;
+
+document.getElementById("count").innerHTML=
+"Lần gieo: "+lan+" / 6";
+
+
+document.getElementById("hex").innerHTML=
+hao.map((h,i)=>
+"<div>Hào "+(i+1)+": "+h+"</div>"
+).join("");
+
+
+
+if(lan==6){
+
+setTimeout(showResult,1000);
+
+}
+
+}
+
+
+
+function showResult(){
+
+document.getElementById("game").classList.add("hidden");
+
+document.getElementById("result").classList.remove("hidden");
+
+
+let A=document.getElementById("teamA").value;
+let B=document.getElementById("teamB").value;
+let keo=document.getElementById("keo").value;
+
+
+document.getElementById("match").innerHTML=
+A+" ⚔ "+B+"<br>Kèo: "+keo;
+
+
+document.getElementById("finalHex").innerHTML=
+hao.join("<br>");
+
+
+
+let win=Math.random()>0.5;
+
+
+document.getElementById("text").innerHTML=
+
+win?
+
+"☯ Quẻ báo khí thế cửa trên mạnh, có khả năng chiếm ưu thế. Nên theo dõi biến động trận đấu.":
+
+"☯ Quẻ báo thế trận giằng co, cửa dưới có khả năng tạo bất ngờ.";
+
+
+}
+
+
+
+function save(){
+
+let data={
+doiA:teamA.value,
+doiB:teamB.value,
+que:hao,
+time:new Date()
+};
+
+localStorage.setItem(
+"queKinhDich",
+JSON.stringify(data)
+);
+
+alert("Đã lưu quẻ!");
+
+}
+
+
+</script>
+
+
+</body>
+</html>
